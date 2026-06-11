@@ -2,14 +2,16 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Upload, Shuffle, Check, Sparkles, RefreshCw } from 'lucide-react';
 
+import defaultAvatar from '../assets/ava.png';
+
 interface AvatarCustomizerProps {
   onImageChange?: (imageSrc: string) => void;
+  initialImage?: string; // optional image from parent (App/Hero)
 }
 
-export default function AvatarCustomizer({ onImageChange }: AvatarCustomizerProps) {
-  // Default generated avatar path
-  const DEFAULT_AVATAR = '/src/assets/images/developer_avatar_1781098815891.png';
-  
+export default function AvatarCustomizer({ onImageChange, initialImage }: AvatarCustomizerProps) {
+
+const DEFAULT_AVATAR = defaultAvatar;
   const [avatarOption, setAvatarOption] = useState<'default' | 'custom'>('default');
   const [customImage, setCustomImage] = useState<string | null>(null);
   const [glowColor, setGlowColor] = useState<string>('emerald');
@@ -17,27 +19,36 @@ export default function AvatarCustomizer({ onImageChange }: AvatarCustomizerProp
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Load saved preferences if any
+  // Load saved preferences if any or respect parent-provided initialImage
   useEffect(() => {
     const savedCustom = localStorage.getItem('farhan_custom_avatar');
     const savedOption = localStorage.getItem('farhan_avatar_option');
     const savedGlow = localStorage.getItem('farhan_avatar_glow');
-    
+
     if (savedCustom) {
       setCustomImage(savedCustom);
     }
-    if (savedOption === 'custom' && savedCustom) {
+
+    // If parent provided an initialImage that's different from the default avatar,
+    // prefer it (useful when App passes its state). Otherwise fall back to saved prefs.
+    if (initialImage && initialImage !== DEFAULT_AVATAR) {
+      setCustomImage(initialImage);
+      setAvatarOption('custom');
+      if (onImageChange) onImageChange(initialImage);
+    } else if (savedOption === 'custom' && savedCustom) {
       setAvatarOption('custom');
       if (onImageChange) onImageChange(savedCustom);
     } else {
+      setAvatarOption('default');
       if (onImageChange) onImageChange(DEFAULT_AVATAR);
     }
+
     if (savedGlow) {
       setGlowColor(savedGlow);
     } else {
       setGlowColor('emerald');
     }
-  }, []);
+  }, [initialImage]);
 
   const handleOptionChange = (option: 'default' | 'custom') => {
     setAvatarOption(option);

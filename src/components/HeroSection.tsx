@@ -5,9 +5,10 @@ import AvatarCustomizer from './AvatarCustomizer';
 
 interface HeroSectionProps {
   onImageUpdate: (src: string) => void;
+  avatarImage?: string; // added to accept image from App
 }
 
-export default function HeroSection({ onImageUpdate }: HeroSectionProps) {
+export default function HeroSection({ onImageUpdate, avatarImage }: HeroSectionProps) {
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -68,7 +69,7 @@ export default function HeroSection({ onImageUpdate }: HeroSectionProps) {
             {/* Main Headline */}
             <motion.h1 variants={itemVariants} className="font-sans font-light text-5xl sm:text-6xl lg:text-7xl text-white tracking-tighter leading-[1.0] mb-4">
               Custom. Clean. Fast. <br/>
-              Shopify <span className="italic font-serif text-emerald-400">Developer.</span>
+              <span className="italic font-serif text-emerald-400"> Shopify Developer</span>
             </motion.h1>
 
             {/* Subheading */}
@@ -163,7 +164,7 @@ export default function HeroSection({ onImageUpdate }: HeroSectionProps) {
             transition={{ type: 'spring', duration: 0.8 }}
             className="lg:col-span-5 flex flex-col items-center justify-center"
           >
-            <AvatarCustomizer onImageChange={onImageUpdate} />
+            <AvatarCustomizer onImageChange={onImageUpdate} initialImage={avatarImage} />
           </motion.div>
 
         </div>
